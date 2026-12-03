@@ -7,3 +7,4 @@ build/
 static/
 dist/
 template.html
+__pycache__/
