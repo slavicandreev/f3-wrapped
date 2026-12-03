@@ -1,0 +1,6 @@
+{
+  "name": "f3-wrapped",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" }
+}

@@ -1,0 +1,190 @@
+# Build wrapped.css / wrapped.js from the Gloom Tapes design export, with F3 Wrapped changes.
+import re, sys, hashlib, pathlib
+root = pathlib.Path(__file__).resolve().parent.parent
+src = open(sys.argv[1]).read()
+ASSET = "https://wohcuqwsqghfascxllax.supabase.co/storage/v1/object/public/assets/static/"
+
+# ---------- CSS ----------
+css = re.search(r"<style>(.*?)</style>", src, re.S).group(1)
+css = re.sub(r"/\* Embedded font licenses.*?\*/", "", css, flags=re.S)
+def face(m):
+    f = m.group(0)
+    fam = re.search(r"font-family:\s*'([^']+)'", f).group(1); w = re.search(r"font-weight:\s*([\d ]+);", f).group(1).strip()
+    st = re.search(r"font-style:\s*(\w+)", f).group(1)
+    name = f"{fam.replace(' ', '-').lower()}-{w.replace(' ', '-')}-{st}.woff2"
+    return re.sub(r"src:\s*url\(data:font/woff2;base64,[^)]+\)[^;]*;", f"src: url({ASSET}{name}) format('woff2');", f)
+css = re.sub(r"@font-face\s*\{.*?\}", face, css, flags=re.S)
+css = re.sub(r'url\("data:image/webp;base64,[^"]+"\)', f'url("{ASSET}grain.webp")', css)
+assert "base64" not in css
+css += """
+/* F3 Wrapped additions: share sheet, single-chapter view */
+.share-dialog .share-options{display:grid;gap:8px;margin-top:14px}
+.share-dialog .share-option{display:grid;grid-template-columns:1fr;gap:3px;text-align:left;width:100%;padding:13px 14px;border:1px solid #d9c9ac55;background:transparent;color:var(--fg);font-size:.95rem;font-weight:800}
+.share-dialog .share-option:hover{background:#ffffff11;border-color:#ff6543a0}
+.share-dialog .share-option small{font:600 .7rem/1.3 var(--mono);color:var(--muted);word-break:break-all}
+.share-dialog .share-note{font-size:.78rem;color:var(--muted);margin-top:12px;line-height:1.4}
+.share-dialog .share-feedback{min-height:1.3em;margin-top:10px;font-size:.85rem;color:#ffa18b}
+.share-dialog .stop{margin-top:10px;width:100%}
+#watch-all{display:none}
+.single #watch-all{display:inline-flex}
+.single .trackline,.single #chapters,.single #play,.single .nav-group{display:none!important}
+.shared-badge{font:600 .7rem/1.25 var(--mono);color:var(--muted);text-transform:uppercase;margin-right:12px;white-space:nowrap}
+@media(max-width:760px){.shared-badge{display:none}}
+"""
+
+# ---------- JS ----------
+js = re.search(r"<script>(.*)</script>", src, re.S).group(1)
+start = js.index("function runWrapped(")
+end = js.index("runWrapped(D, LOGO, PHOTOS, SHARED_F_PHOTOS);")
+js = js[start:end]
+def rep(old, new, count=1):
+    global js
+    assert js.count(old) == count, (old, js.count(old)); js = js.replace(old, new)
+
+# generic photo picks instead of hard-coded photo ids
+rep('''  const photos = D.photos.filter(p => !/\\.heic$/i.test(p.src) || embeddedPhotos[p.src]).slice(0, 10);
+  const coverPhoto = pickPhoto("700763") || photos[0];''',
+'''  const photos = D.photos.filter(p => !/\\.heic$/i.test(p.src)).slice(0, 12);
+  const atHome = photos.filter(p => p.ao === home[0]);
+  const coverPhoto = atHome.at(-1) || photos.at(-1);
+  const others = photos.filter(p => p !== coverPhoto);
+  const picks = {archive: atHome.find(p => p !== coverPhoto) || others[0], shield: others[Math.floor(others.length / 2)] || coverPhoto, finish: others[1] || others[0] || coverPhoto};
+  const pickPhoto = key => picks[key];''')
+rep('index: Math.max(0, photos.indexOf(pickPhoto("2189869")))', 'index: 0')
+rep('''  function pickPhoto(id) {
+    return photos.find(photo => photo.src.split("/").pop().split(".")[0] === id);
+  }
+''', '')
+rep('archivePhoto(pickPhoto("700752") || photos.find(photo=>photo.ao===home[0]))', 'archivePhoto(pickPhoto("archive"))')
+rep('chapterArt(pickPhoto("698867"))', 'chapterArt(pickPhoto("shield"))')
+rep('chapterArt(pickPhoto("700233"))', 'chapterArt(pickPhoto("finish"))')
+
+# 2nd F / 3rd F: add personal + region numbers
+rep('''  function sharedChapter({key, label, title, description, tone}) {
+    const deck = decks[key];
+    return {
+      name: label,''', '''  function sharedChapter({id, key, label, title, description, tone, stat}) {
+    const deck = decks[key];
+    return {
+      id,
+      name: label,''')
+rep('html: () => head(label, title, description) + graphic(', 'html: () => head(label, title, description, stat) + graphic(')
+pill = lambda k, ev, people, verb: (f'''stat: D.{k}.mine
+          ? `<p class="split-stat"><b>${{D.{k}.mine}}</b> {ev} you made it to, of ${{D.{k}.events}} in ${{esc(D.region)}}</p>`
+          : `<p class="split-stat"><b>${{D.{k}.events}}</b> {ev} in ${{esc(D.region)}} this year. ${{D.{k}.attendees}} {people} {verb}.</p>`''')
+rep('key: "fellowship", label: "2nd F / Fellowship", tone: "paper",',
+    'id: "f2", key: "fellowship", label: "2nd F / Fellowship", tone: "paper",\n        ' + pill("f2", "2nd F gatherings", "HIMs", "showed up") + ',')
+rep('key: "faith", label: "3rd F / Faith", tone: "shadow",',
+    'id: "f3", key: "faith", label: "3rd F / Faith", tone: "shadow",\n        ' + pill("f3", "3rd F events", "men", "served") + ',')
+
+# stable chapter ids (used by share links)
+for old, cid in [('{name:"The Gloom Tapes",', "intro"), ('{name:"Showing up",', "posts"), ('{name:"The field",', "rank"),
+                 ('{name:"The streak",', "streak"), ('{name:"The weekly rhythm",', "rhythm"), ('{name:"Home ground",', "ao"),
+                 ('[{name:"Taking the Q",', "q"), ('{name:"Who had your six",', "shield"), ('[{name:"The beatdown",', "exercises"),
+                 ('[{name:"The contact sheet",', "photos"), ('{name:"Your F3 persona",', "persona"),
+                 ('{name:"The year on one card",', "summary"), ('{name:`${nextYear} goals`,', "dare")]:
+    rep(old, old.replace("{name:", f'{{id:"{cid}",name:'))
+
+# canvas images must be same-origin: logo has CORS, photos go through /api/img
+rep("  artworkLogo.src = logoSource;", '  artworkLogo.crossOrigin = "anonymous";\n  artworkLogo.src = logoSource;')
+rep("  if (coverPhoto) artworkPhoto.src = embeddedPhotos[coverPhoto.src] || coverPhoto.src;",
+    "  if (coverPhoto) artworkPhoto.src = `/api/img?u=${encodeURIComponent(coverPhoto.src)}`;")
+
+# single-chapter mode: navigation locked to the linked chapter
+rep('''  function go(destination, focusTitle = false) {
+    if (destination < 0 || destination >= chapters.length) return;''', '''  let single = false;
+  function go(destination, focusTitle = false, force = false) {
+    if (destination < 0 || destination >= chapters.length) return;
+    if (single && !force) return;''')
+
+# share + single mode + boot
+rep('''  go(0);
+}''', '''  /* ---------- sharing ---------- */
+  const shareDialog = $("#share-dialog");
+  let shareToken = W.shareToken || null;
+  const origin = location.origin;
+  const links = () => ({
+    card: shareToken ? `${origin}/s/${shareToken}/c/${chapters[index].id}` : null,
+    full: shareToken ? `${origin}/s/${shareToken}` : null
+  });
+  function renderShare() {
+    const l = links();
+    $("#share-card-name").textContent = `This chapter: ${chapters[index].name}`;
+    $("#share-card-url").textContent = l.card || "Creates a public link to this chapter";
+    $("#share-full-url").textContent = l.full || "Creates a public link to your whole Wrapped";
+    $("#share-stop").hidden = W.mode !== "owner" || !shareToken;
+  }
+  async function ensureToken() {
+    if (shareToken) return shareToken;
+    const res = await fetch("/api/share", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({userId: W.userId})});
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Could not create a link");
+    shareToken = (await res.json()).token;
+    return shareToken;
+  }
+  $("#share-open").addEventListener("click", () => {
+    $("#share-feedback").textContent = "";
+    renderShare();
+    shareDialog.showModal();
+    timing();
+  });
+  shareDialog.addEventListener("close", timing);
+  shareDialog.addEventListener("click", async event => {
+    const option = event.target.closest("[data-share]");
+    const stop = event.target.closest("#share-stop");
+    const feedback = $("#share-feedback");
+    if (stop) {
+      await fetch("/api/share", {method: "DELETE", headers: {"content-type": "application/json"}, body: JSON.stringify({userId: W.userId})});
+      shareToken = null;
+      renderShare();
+      feedback.textContent = "Sharing stopped. Old links no longer work.";
+      return;
+    }
+    if (!option) return;
+    try {
+      await ensureToken();
+    } catch (error) {
+      feedback.textContent = error.message;
+      return;
+    }
+    renderShare();
+    const url = links()[option.dataset.share];
+    const title = option.dataset.share === "card" ? `${D.name}'s F3 Wrapped: ${chapters[index].name}` : `${D.name}'s F3 Wrapped ${D.year}`;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({title, url}); return; } catch (error) { if (error.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      feedback.textContent = "Link copied.";
+    } catch {
+      feedback.textContent = url;
+    }
+  });
+  $("#watch-all").addEventListener("click", () => {
+    single = false;
+    document.body.classList.remove("single");
+    history.replaceState(null, "", location.pathname);
+    autoplay = false;
+    go(0, false, true);
+  });
+  const linked = chapters.findIndex(c => c.id && c.id === location.hash.slice(1));
+  if (linked > 0) {
+    single = true;
+    document.body.classList.add("single");
+    go(linked, false, true);
+  } else {
+    go(0, false, true);
+  }
+}''')
+rep('function runWrapped(D, logoSource, embeddedPhotos, sharedFPhotos) {', 'function runWrapped(W, logoSource, embeddedPhotos, sharedFPhotos) {\n  const D = W.data;')
+js = "(() => {\n" + js + '''const W = JSON.parse(document.getElementById("wrapped-data").textContent);
+runWrapped(W, W.logo, {}, W.sharedPhotos || {fellowship: [], faith: []});
+})();
+'''
+assert "base64" not in js
+out = root / "web" / "build"
+for name, body in (("wrapped", css), ("wrapped", js)):
+    pass
+h = hashlib.sha256((css + js).encode()).hexdigest()[:10]
+(out / f"wrapped.{h}.css").write_text(css); (out / f"wrapped.{h}.js").write_text(js)
+(out / "version.txt").write_text(h)
+print(h, len(css), len(js))

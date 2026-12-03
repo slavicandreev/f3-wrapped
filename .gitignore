@@ -1,0 +1,9 @@
+.secrets/
+data/
+node_modules/
+*.env
+.vercel/
+web/build/
+web/static/
+dist/
+template.html

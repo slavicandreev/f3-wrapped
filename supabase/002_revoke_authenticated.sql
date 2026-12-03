@@ -1,0 +1,1 @@
+revoke execute on function public.rate_hit, public.wrapped_search, public.wrapped_get, public.wrapped_upsert, public.raw_upsert, public.raw_index, public.raw_dump, public.share_create, public.share_revoke, public.share_get, public.sync_log from authenticated;

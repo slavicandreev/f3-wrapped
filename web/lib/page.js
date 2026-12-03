@@ -1,0 +1,71 @@
+import { esc } from "./http.js";
+import { VERSION } from "./version.js";
+import SHARED from "./shared-photos.js";
+const ASSETS = "https://wohcuqwsqghfascxllax.supabase.co/storage/v1/object/public/assets";
+export const LOGO = `${ASSETS}/static/logo.webp`;
+
+// Shared 2nd F / 3rd F photos, the same for every PAX: [{src, alt, caption}]
+export const SHARED_PHOTOS = SHARED;
+
+const ICON_SHARE = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+
+export function head({ title, description = "", og = {} }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141310">
+<meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">
+<meta property="og:title" content="${esc(og.title || title)}"><meta property="og:description" content="${esc(og.description || description)}">
+<meta property="og:image" content="${esc(og.image || LOGO)}"><meta name="twitter:card" content="summary">
+<link rel="icon" href="${LOGO}"><link rel="preload" as="font" type="font/woff2" crossorigin href="${ASSETS}/static/barlow-condensed-900-normal.woff2">
+<link rel="stylesheet" href="${ASSETS}/build/wrapped.${VERSION}.css"></head>`;
+}
+
+export function wrappedPage({ data, mode, userId, shareToken }) {
+  const payload = { data, mode, userId, shareToken, logo: LOGO, sharedPhotos: SHARED_PHOTOS };
+  const safe = JSON.stringify(payload).replace(/</g, "\\u003c");
+  const title = `The Gloom Tapes · ${data.name} · F3 Legacy Wrapped ${data.year}`;
+  return `${head({ title, description: `${data.name}'s ${data.year} F3 Legacy year in review.` })}<body>
+<div class="shell">
+  <header class="masthead">
+    <div class="identity"><img id="brand-logo" alt=""><div><b>F3 Legacy</b><span>${data.year} Wrapped</span></div></div>
+    <div class="mast-right">${mode === "shared" ? `<span class="shared-badge">Shared by ${esc(data.name)}</span>` : `<a class="control" href="/">Find a PAX</a>`}<span class="edition" id="edition"></span><button class="control icon-only" id="share-open" type="button" aria-label="Share" title="Share">${ICON_SHARE}</button><button class="control" id="chapters" type="button">Chapters</button><button class="control icon-only" id="play" type="button" aria-label="Play story" title="Play story"></button></div>
+  </header>
+  <nav class="trackline" id="progress" aria-label="Story progress"></nav>
+  <main class="viewport" id="viewport"><section class="scene" id="scene" aria-labelledby="scene-title"></section><canvas id="fx" aria-hidden="true"></canvas></main>
+  <footer class="nav">
+    <div class="nav-status"><b id="page-number"></b><span id="page-name"></span></div>
+    <div class="nav-group"><button class="control" id="previous" type="button">Previous</button><button class="control next" id="next" type="button">Next</button></div>
+    <button class="control next" id="watch-all" type="button">Watch the full Wrapped</button>
+  </footer>
+</div>
+<dialog class="chapter-dialog" id="chapter-dialog" aria-labelledby="chapter-title">
+  <form method="dialog" class="dialog-title"><h2 id="chapter-title">Chapters</h2><button class="control" type="submit">Close</button></form>
+  <ol class="chapter-list" id="chapter-list"></ol>
+</dialog>
+<dialog class="chapter-dialog share-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog" class="dialog-title"><h2 id="share-title">Share</h2><button class="control" type="submit">Close</button></form>
+  <div class="share-options">
+    <button class="share-option" type="button" data-share="card"><span id="share-card-name">This chapter</span><small id="share-card-url"></small></button>
+    <button class="share-option" type="button" data-share="full"><span>Full Wrapped</span><small id="share-full-url"></small></button>
+  </div>
+  <p class="share-feedback" id="share-feedback" role="status"></p>
+  ${mode === "owner" ? `<p class="share-note">Anyone with a share link can see this Wrapped without the Legacy password, until Feb 1, 2027 or until you stop sharing.</p><button class="control stop" id="share-stop" type="button" hidden>Stop sharing</button>` : `<button id="share-stop" hidden></button>`}
+</dialog>
+<div class="sr-only" id="announcement" role="status"></div>
+<script type="application/json" id="wrapped-data">${safe}</script>
+<script src="${ASSETS}/build/wrapped.${VERSION}.js" defer></script>
+</body></html>`;
+}
+
+// Simple branded page used for login, search and errors.
+export function plainPage({ title, body, script = "" }) {
+  return `${head({ title })}<body><style>
+.gate{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 80% 10%,#6f4c3455,transparent 60%),var(--bg)}
+.gate-card{width:min(440px,100%)}.gate img{width:88px;margin-bottom:18px}
+.gate h1{font:900 clamp(3rem,13vw,4.6rem)/.84 var(--display);text-transform:uppercase;margin:0 0 14px}.gate h1 em{color:var(--signal);font-style:normal}
+.gate p{color:var(--muted);margin:0 0 18px}.gate label{display:block;font:700 .75rem/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.gate input{width:100%;min-height:50px;padding:0 14px;background:#201c19;color:var(--fg);border:1px solid var(--line);font-size:1.05rem}
+.gate .action{margin-top:12px;width:100%;background:var(--signal);color:#24170e}.gate .err{color:#ff8b6c;font-weight:700;margin-top:12px;min-height:1.2em}
+.results{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px}.results a{display:block;padding:12px 14px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:750}
+.results a:hover{background:var(--fg);color:var(--bg)}.foot{margin-top:22px;font:600 .72rem/1.3 var(--mono);color:var(--muted);text-transform:uppercase}.foot a{color:var(--muted)}
+</style><main class="gate"><div class="gate-card"><img src="${LOGO}" alt="F3 Legacy">${body}</div></main>${script}</body></html>`;
+}
