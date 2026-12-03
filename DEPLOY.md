@@ -2,7 +2,7 @@
 
 Supabase is already set up: schema, 227 Wrappeds for 2026, and assets.
 
-1. Unzip, then in this folder run:
+1. In this folder (the repo root) run:
        npx vercel@latest deploy --prod --scope slavics-projects
    Accept the defaults (project name "f3-wrapped", no framework, no build command).
 2. In Vercel > f3-wrapped > Settings > Environment Variables, click **Import .env**

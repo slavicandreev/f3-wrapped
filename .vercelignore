@@ -1,0 +1,10 @@
+tools/
+supabase/
+data/
+build/
+static/
+assets/
+dist/
+.secrets/
+template.html
+*.md

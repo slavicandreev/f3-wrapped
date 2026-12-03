@@ -1,13 +1,13 @@
 // One-time load: push the locally pulled F3 Legacy data (data/legacy.db) into Supabase,
-// compute every Wrapped with web/lib/compute.js and upload them.
+// compute every Wrapped with lib/compute.js and upload them.
 // usage: NODE_USE_ENV_PROXY=1 node tools/load.mjs [--dry]
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync } from "node:fs";
-import { computeAll } from "../web/lib/compute.js";
+import { computeAll } from "../lib/compute.js";
 const env = Object.fromEntries(readFileSync(new URL("../.secrets/supabase.env", import.meta.url), "utf8").trim().split("\n").map(l => l.split(/=(.*)/s).slice(0, 2)));
 process.env.SUPABASE_URL = env.SUPABASE_URL; process.env.SUPABASE_KEY = env.SUPABASE_KEY;
 process.env.APP_SECRET = readFileSync(new URL("../.secrets/app_secret", import.meta.url), "utf8").trim();
-const { rpc } = await import("../web/lib/db.js");
+const { rpc } = await import("../lib/db.js");
 const dry = process.argv.includes("--dry");
 const YEAR = 2026, TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10), REGION = 48563;
 

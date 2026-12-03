@@ -181,10 +181,9 @@ runWrapped(W, W.logo, {}, W.sharedPhotos || {fellowship: [], faith: []});
 })();
 '''
 assert "base64" not in js
-out = root / "web" / "build"
-for name, body in (("wrapped", css), ("wrapped", js)):
-    pass
+out = root / "build"
+out.mkdir(exist_ok=True)
 h = hashlib.sha256((css + js).encode()).hexdigest()[:10]
 (out / f"wrapped.{h}.css").write_text(css); (out / f"wrapped.{h}.js").write_text(js)
-(out / "version.txt").write_text(h)
+(root / "lib" / "version.js").write_text(f'export const VERSION = "{h}";\n')
 print(h, len(css), len(js))

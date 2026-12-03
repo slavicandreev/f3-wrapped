@@ -3,7 +3,7 @@ data/
 node_modules/
 *.env
 .vercel/
-web/build/
-web/static/
+build/
+static/
 dist/
 template.html
