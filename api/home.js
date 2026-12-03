@@ -1,22 +1,32 @@
 import { plainPage } from "../lib/page.js";
-import { html, requireSession } from "../lib/http.js";
+import { html, redirect, sessionUser } from "../lib/http.js";
+import { CAPTCHA_SITE_KEY } from "../lib/captcha.js";
 
 export default function handler(req, res) {
-  if (!requireSession(req, res)) return;
+  const me = sessionUser(req);
+  if (me) return redirect(res, `/w/${me}`);
   html(res, 200, plainPage({
-    title: "Find your Wrapped · F3 Legacy 2026",
-    body: `<h1>Find your<br><em>year.</em></h1><p>Type your F3 name to open your 2026 Wrapped.</p>
-    <label for="q">F3 name</label><input id="q" type="search" autocomplete="off" placeholder="e.g. Eruzione" autofocus>
-    <ul class="results" id="results" aria-live="polite"></ul><p class="err" id="err"></p>
-    <p class="foot">Stats come from backblasts posted in F3 Nation · <a href="/logout">Log out</a></p>`,
-    script: `<script>
-const q=document.getElementById("q"),out=document.getElementById("results"),err=document.getElementById("err");let t,seq=0;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(async()=>{const v=q.value.trim(),me=++seq;err.textContent="";
-if(v.length<2){out.innerHTML="";return}
-const r=await fetch("/api/search?q="+encodeURIComponent(v));if(me!==seq)return;
-if(!r.ok){err.textContent=r.status===429?"Slow down a little and try again.":"Search failed.";return}
-const list=await r.json();out.innerHTML=list.length?list.map(p=>'<li><a href="/w/'+p.user_id+'">'+esc(p.f3_name)+'</a></li>').join(""):'<li style="color:var(--muted)">No PAX found with posts in 2026.</li>'},180)});
+    title: "Get your 2026 F3 Wrapped · F3 Legacy",
+    body: `<h1>Your 2026<br><em>in the gloom.</em></h1>
+    <p>Every post, every Q, every 0530 alarm. Enter the email on your F3 Nation profile and we'll send your Wrapped.</p>
+    <form id="get" novalidate>
+      <label for="email">Email on your F3 profile</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+      ${CAPTCHA_SITE_KEY ? `<div class="cf-turnstile" data-sitekey="${CAPTCHA_SITE_KEY}" data-theme="dark" style="margin-top:14px"></div>` : ""}
+      <button class="action big-cta" id="go" type="submit">Get Your 2026 F3 Wrapped</button>
+      <p class="err" id="msg" role="status"></p>
+    </form>
+    <p class="foot">F3 Legacy · Stats from backblasts posted in F3 Nation</p>`,
+    script: `${CAPTCHA_SITE_KEY ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ""}<script>
+const f=document.getElementById("get"),msg=document.getElementById("msg"),btn=document.getElementById("go");
+f.addEventListener("submit",async e=>{e.preventDefault();msg.className="err";msg.textContent="";
+const email=f.email.value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg.textContent="Enter the email on your F3 profile.";return}
+const cap=f.querySelector("[name=cf-turnstile-response]");btn.disabled=true;btn.textContent="Sending…";
+try{const r=await fetch("/api/request",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,captcha:cap&&cap.value})});
+const d=await r.json().catch(()=>({}));
+if(r.ok){f.innerHTML='<p class="sent">'+d.message.replace(/[<&]/g,"")+'</p>'}else{msg.textContent=d.error||"Something went wrong. Try again.";if(window.turnstile)turnstile.reset()}}
+catch{msg.textContent="Network error. Try again."}
+btn.disabled=false;btn.textContent="Get Your 2026 F3 Wrapped"});
 </script>`,
   }));
 }

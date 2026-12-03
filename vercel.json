@@ -1,7 +1,8 @@
 {
+  "redirects": [{ "source": "/login", "destination": "/", "permanent": false }],
   "rewrites": [
     { "source": "/", "destination": "/api/home" },
-    { "source": "/login", "destination": "/api/login" },
+    { "source": "/me/:token", "destination": "/api/me?token=:token" },
     { "source": "/logout", "destination": "/api/logout" },
     { "source": "/w/:id", "destination": "/api/wrapped?id=:id" },
     { "source": "/s/:token", "destination": "/api/shared?token=:token" },
