@@ -12,8 +12,8 @@ Pushes to `main` deploy automatically. Supabase (schema, 2026 Wrappeds, assets) 
 ## Environment variables (Production + Preview)
 | Name | What |
 |---|---|
-| SUPABASE_URL, SUPABASE_KEY, APP_SECRET, SESSION_SECRET, CRON_SECRET, SESSION_VERSION | from `vercel.env` |
-| F3_API_KEY | F3 Nation key: email lookup + nightly refresh (required) |
+| SUPABASE_URL, SUPABASE_KEY, APP_SECRET, SESSION_SECRET, SESSION_VERSION | from `vercel.env` |
+| F3_API_KEY | F3 Nation key for the email lookup (required) |
 | BREVO_API_KEY | Brevo API key (Brevo > SMTP & API > API keys). When set, mail goes through Brevo |
 | MAIL_FROM | sender address on a domain verified in Brevo, e.g. wrapped@yourdomain |
 | MAIL_FROM_NAME | optional, defaults to "F3 Legacy Wrapped" |
@@ -29,3 +29,7 @@ In Brevo, turn off click tracking for transactional email (Transactional > Setti
 ## Checking the setup
 `/api/health` lists which settings are present (true/false only), whether the database answers, and which mailer is used.
 To test delivery, request a link to your own email on the home page.
+
+## Data
+Stats cover Jan 1 – Nov 30, 2026 and are frozen: there is no nightly sync. To refresh, pull data locally
+(`tools/pull.py`) and run `node tools/load.mjs` (cutoff set in that file). `CRON_SECRET` is no longer used.

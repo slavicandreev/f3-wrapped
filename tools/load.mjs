@@ -1,6 +1,7 @@
 // One-time load: push the locally pulled F3 Legacy data (data/legacy.db) into Supabase,
 // compute every Wrapped with lib/compute.js and upload them.
 // usage: NODE_USE_ENV_PROXY=1 node tools/load.mjs [--dry]
+// There is no automatic sync: rerun this after pulling fresh data with tools/pull.py.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync } from "node:fs";
 import { computeAll } from "../lib/compute.js";
@@ -9,7 +10,8 @@ process.env.SUPABASE_URL = env.SUPABASE_URL; process.env.SUPABASE_KEY = env.SUPA
 process.env.APP_SECRET = readFileSync(new URL("../.secrets/app_secret", import.meta.url), "utf8").trim();
 const { rpc } = await import("../lib/db.js");
 const dry = process.argv.includes("--dry");
-const YEAR = 2026, TODAY = process.env.TODAY || new Date().toISOString().slice(0, 10), REGION = 48563;
+// Data cutoff: workouts through Nov 30, 2026 count. Dec 1 onward is left out.
+const YEAR = 2026, TODAY = process.env.TODAY || "2026-11-30", REGION = 48563;
 
 const db = new DatabaseSync(new URL("../data/legacy.db", import.meta.url).pathname);
 const instances = db.prepare("select i.id, i.ao_id, i.ao_name, i.date, i.name, i.pax_count, i.fng_count, d.raw from instances i left join detail d on d.id = i.id where i.date like '2026%'").all()

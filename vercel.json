@@ -1,21 +1,58 @@
 {
-  "redirects": [{ "source": "/login", "destination": "/", "permanent": false }],
+  "redirects": [
+    {
+      "source": "/login",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/api/home" },
-    { "source": "/me/:token", "destination": "/api/me?token=:token" },
-    { "source": "/logout", "destination": "/api/logout" },
-    { "source": "/w/:id", "destination": "/api/wrapped?id=:id" },
-    { "source": "/s/:token", "destination": "/api/shared?token=:token" },
-    { "source": "/s/:token/c/:card", "destination": "/api/shared?token=:token&card=:card" }
+    {
+      "source": "/",
+      "destination": "/api/home"
+    },
+    {
+      "source": "/me/:token",
+      "destination": "/api/me?token=:token"
+    },
+    {
+      "source": "/logout",
+      "destination": "/api/logout"
+    },
+    {
+      "source": "/w/:id",
+      "destination": "/api/wrapped?id=:id"
+    },
+    {
+      "source": "/s/:token",
+      "destination": "/api/shared?token=:token"
+    },
+    {
+      "source": "/s/:token/c/:card",
+      "destination": "/api/shared?token=:token&card=:card"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "same-origin" },
-      { "key": "X-Frame-Options", "value": "DENY" }
-    ] }
-  ],
-  "crons": [{ "path": "/api/cron", "schedule": "0 9 * * *" }],
-  "functions": { "api/cron.js": { "maxDuration": 300 } }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ]
 }
