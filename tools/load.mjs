@@ -40,6 +40,7 @@ console.log("instances", instances.length, "attendance", attendance.length);
 const profiles = new Map(JSON.parse(readFileSync(new URL("../data/pax-created.json", import.meta.url), "utf8")).map(p => [p.user_id, {
   newThisYear: p.start ? String(p.start).startsWith("2026") : !p.n25 && p.created >= "2026-02-01",
   broughtBy: p.brought_by ? Number(p.brought_by) : null,
+  started: p.start || null,
 }]));
 // Every workout in the three regions counts toward a PAX's own numbers. Rank, averages and 2nd F / 3rd F compare him
 // with PAX who have the same home region on their F3 profile; if that is none of the three, with where most of his posts were.

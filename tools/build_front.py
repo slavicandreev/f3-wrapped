@@ -34,6 +34,11 @@ css += """
 @media(max-width:520px){.mast-right .control.signout{padding:0;width:44px}.mast-right .control.signout span{display:none}.mast-right .control.signout .icon{display:block}}
 @media(max-width:440px){.mast-right a.control{white-space:nowrap}.masthead .identity>div{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media(max-width:380px){.mast-right .control{min-height:40px}.mast-right .control.icon-only,.mast-right .control.signout{width:40px}.mast-right #chapters{padding-inline:8px}}
+.welcome .plate-title span{color:#fbf0da99}
+.year-ticks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.year-ticks i{display:grid;place-items:center;min-width:38px;height:38px;border:1px solid #fbf0da55;background:#fbf0da14;font:700 .72rem/1 var(--mono);color:#fbf0dacc;font-style:normal}
+.year-ticks i.now{background:#ff7655;border-color:#ff7655;color:#19211f}
+@media (prefers-reduced-motion:no-preference){.year-ticks i{animation:reel-fade .4s both;animation-delay:calc(var(--step) + .5s)}}
 .shared-badge{font:600 .7rem/1.25 var(--mono);color:var(--muted);text-transform:uppercase;margin-right:12px;white-space:nowrap}
 @media(max-width:760px){.shared-badge{display:none}}
 """
@@ -134,6 +139,21 @@ rep('{id:"rank",name:"The field",', '''...(D.newThisYear ? [{id:"welcome",name:`
         head(`Rookie season / Welcome to ${esc(D.region)}`, "Glad you<br>showed up.",
           `Your first post was <strong>${dateLabel.format(new Date(D.joined.date))}</strong> at ${esc(D.joined.ao)}. ${D.posts} posts later, you're not the FNG anymore.${D.broughtBy ? ` Thanks to <strong>${esc(D.broughtBy)}</strong> for bringing you out.` : ""} Happy to have you. Great work this year.`) +
         graphic(plate("From FNG to regular", D.year, `<p class="meta">First post / <strong>${shortDate.format(new Date(D.joined.date))}, ${esc(D.joined.ao)}</strong></p><p class="meta">Posts since / <strong>${D.posts}</strong></p><p class="meta">Longest streak / <strong>${D.streak} ${D.streak === 1 ? "week" : "weeks"}</strong></p><p class="meta">Qs led / <strong>${D.qs + D.coQs}</strong></p>`))}] : []),
+      ...(!D.newThisYear && D.startedF3 && Number(D.startedF3.slice(0, 4)) < D.year ? [(() => {
+        const since = Number(D.startedF3.slice(0, 4)), n = D.year - since + 1;
+        const nth = n % 100 >= 11 && n % 100 <= 13 ? `${n}th` : `${n}${["th","st","nd","rd"][n % 10] || "th"}`;
+        const words = n >= 10
+          ? "A decade of mornings. You've outlasted the excuses, the injuries, the job changes and a lot of bad weather. The younger men in the circle need to see what staying looks like. Don't stop now."
+          : n >= 5
+          ? "At this point F3 isn't something you do. It's part of who you are. The men you started with, the FNGs you've watched become Qs, the mornings nobody else will remember. Keep leaving the gloom better than you found it."
+          : n >= 3
+          ? "You know the routine by now: the alarm, the cold air, a circle of men who expect you. That expectation is a gift. Somebody newer is watching how you show up. Keep giving him something to follow."
+          : "The first year, everything is new. The second year is when it becomes yours. You came back, and that's the whole secret. Keep stacking mornings.";
+        const ticks = Array.from({length: n}, (_, i) => `<i class="${i === n - 1 ? "now" : ""}" style="--step:${i * 70}ms"><span>'${String(since + i).slice(2)}</span></i>`).join("");
+        return {id:"years",name:"Years in F3",tone:"signal",className:"posts welcome years",seconds:9,html:() =>
+          head(`Since ${since} / Year ${n} in F3`, `Your ${nth} year<br>in the gloom.`, words) +
+          graphic(plate("Your F3 years", `${since}–${D.year}`, `<div class="year-ticks" aria-hidden="true">${ticks}</div><p class="meta">Started / <strong>${shortDate.format(new Date(D.startedF3))}, ${since}</strong></p><p class="meta">This year / <strong>${D.posts} ${D.posts === 1 ? "post" : "posts"}</strong></p><p class="meta">Next up / <strong>Year ${n + 1} starts in the gloom</strong></p>`))};
+      })()] : []),
       {id:"rank",name:"The field",''')
 
 # recap card: two share options, the image or a link to the whole Wrapped

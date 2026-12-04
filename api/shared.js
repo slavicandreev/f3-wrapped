@@ -1,7 +1,7 @@
 import { rpc } from "../lib/db.js";
 import { html, esc, allowed, ip } from "../lib/http.js";
 import { wrappedPage, plainPage, head } from "../lib/page.js";
-const CARD_TITLES = { intro: "The Gloom Tapes", posts: "Showing up", welcome: "Welcome to F3", rank: "The field", streak: "The streak", rhythm: "The weekly rhythm",
+const CARD_TITLES = { intro: "The Gloom Tapes", posts: "Showing up", welcome: "Welcome to F3", years: "Years in F3", rank: "The field", streak: "The streak", rhythm: "The weekly rhythm",
   ao: "Home ground", q: "Taking the Q", shield: "Who had your six", exercises: "The beatdown", photos: "The contact sheet",
   f2: "2nd F / Fellowship", f3: "3rd F / Faith", persona: "Your F3 persona", summary: "The year on one card", dare: "2027 goals" };
 const gone = () => plainPage({ title: "Link expired", body: `<h1>This tape<br><em>is gone.</em></h1><p>This share link has expired or was turned off by its owner.</p><p class="foot">F3 Legacy · Wrapped 2026</p>` });
