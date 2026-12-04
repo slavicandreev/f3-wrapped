@@ -30,6 +30,10 @@ css += """
 .single .trackline,.single #chapters,.single #play,.single .nav-group{display:none!important}
 .welcome .plate .meta{color:#fbf0dab3}
 .welcome .plate .meta strong{color:#fbf0da}
+.mast-right .control.signout .icon{display:none}
+@media(max-width:520px){.mast-right .control.signout{padding:0;width:44px}.mast-right .control.signout span{display:none}.mast-right .control.signout .icon{display:block}}
+@media(max-width:440px){.mast-right a.control{white-space:nowrap}.masthead .identity>div{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media(max-width:380px){.mast-right .control{min-height:40px}.mast-right .control.icon-only,.mast-right .control.signout{width:40px}.mast-right #chapters{padding-inline:8px}}
 .shared-badge{font:600 .7rem/1.25 var(--mono);color:var(--muted);text-transform:uppercase;margin-right:12px;white-space:nowrap}
 @media(max-width:760px){.shared-badge{display:none}}
 """
@@ -260,6 +264,73 @@ css += """
 .reel img:nth-child(even){transform:rotate(.7deg)}
 @keyframes reel-move{from{transform:translateX(0)}to{transform:translateX(-33.3333%)}}
 @media (prefers-reduced-motion:reduce){.reel-track{animation:none}}
+"""
+
+# background music: original loop synthesized in the browser, starts on first tap, mute button in the header
+music = (root / "tools" / "music.js").read_text()
+js += music + r"""
+(() => {
+  const button = document.getElementById("sound");
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!button || !AC) { if (button) button.hidden = true; return; }
+  const KEY = "f3w-sound", VOLUME = 0.5;
+  const ICON_ON = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  const ICON_OFF = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+  let on = localStorage.getItem(KEY) !== "off";
+  let ctx = null, master = null, loop = null, timer = null, step = 0, next = 0;
+  function render() {
+    button.innerHTML = on ? ICON_ON : ICON_OFF;
+    button.setAttribute("aria-pressed", String(on));
+    button.setAttribute("aria-label", on ? "Mute music" : "Play music");
+    button.title = on ? "Mute music" : "Play music";
+  }
+  function setup() {
+    if (ctx) return;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+    master = ctx.createGain(); master.gain.value = 0;
+    const bus = ctx.createGain();
+    bus.connect(comp); comp.connect(master); master.connect(ctx.destination);
+    loop = F3Music.createLoop(ctx, bus);
+  }
+  function tick() {
+    if (ctx.state !== "running") return;
+    if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
+    while (next < ctx.currentTime + 0.15) { loop.play(step++, next); next += loop.stepTime; }
+  }
+  function start() {
+    setup();
+    ctx.resume();
+    if (!timer) timer = setInterval(tick, 25);
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(VOLUME, ctx.currentTime, 0.5);
+  }
+  function stop() {
+    if (!ctx) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => { if (!on) { clearInterval(timer); timer = null; ctx.suspend(); } }, 700);
+  }
+  const gestures = ["pointerup", "touchend", "keydown"];
+  function firstGesture(event) {
+    gestures.forEach(type => document.removeEventListener(type, firstGesture, true));
+    if (event.target.closest && event.target.closest("#sound")) return;
+    if (on) start();
+  }
+  gestures.forEach(type => document.addEventListener(type, firstGesture, true));
+  button.addEventListener("click", () => {
+    on = !on;
+    localStorage.setItem(KEY, on ? "on" : "off");
+    render();
+    on ? start() : stop();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend();
+    else if (on && timer) ctx.resume();
+  });
+  render();
+})();
 """
 
 out = root / "build"
