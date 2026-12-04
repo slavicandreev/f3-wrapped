@@ -41,7 +41,9 @@ const profiles = new Map(JSON.parse(readFileSync(new URL("../data/pax-created.js
   newThisYear: p.start ? String(p.start).startsWith("2026") : !p.n25 && p.created >= "2026-02-01",
   broughtBy: p.brought_by ? Number(p.brought_by) : null,
 }]));
-const { wrapped } = computeAll({ instances, attendance, year: YEAR, today: TODAY, profiles, regionOf: i => i.region });
+// One pool: PAX cross-post a lot between Legacy, Frisco and Blacklands, so every PAX, AO and workout across the three
+// counts together as "Unified Legacy" (rank, averages, 2nd F / 3rd F). i.region still records where each workout was.
+const { wrapped } = computeAll({ instances, attendance, year: YEAR, today: TODAY, profiles, region: "Unified Legacy" });
 const byRegion = {}; for (const w of wrapped.values()) byRegion[w.region] = (byRegion[w.region] || 0) + 1;
 console.log("by home region", JSON.stringify(byRegion));
 console.log("wrapped", wrapped.size);
