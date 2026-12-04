@@ -10,8 +10,8 @@ process.env.SUPABASE_URL = env.SUPABASE_URL; process.env.SUPABASE_KEY = env.SUPA
 process.env.APP_SECRET = readFileSync(new URL("../.secrets/app_secret", import.meta.url), "utf8").trim();
 const { rpc } = await import("../lib/db.js");
 const dry = process.argv.includes("--dry");
-// Data cutoff: workouts through Nov 30, 2026 count. Dec 1 onward is left out.
-const YEAR = 2026, TODAY = process.env.TODAY || "2026-11-30", REGION = 48563;
+// Data cutoff: workouts through Dec 4, 2026 count.
+const YEAR = 2026, TODAY = process.env.TODAY || "2026-12-04", REGION = 48563;
 
 const db = new DatabaseSync(new URL("../data/legacy.db", import.meta.url).pathname);
 const instances = db.prepare("select i.id, i.ao_id, i.ao_name, i.date, i.name, i.pax_count, i.fng_count, d.raw from instances i left join detail d on d.id = i.id where i.date like '2026%'").all()
@@ -23,7 +23,14 @@ const ids = new Set(instances.map(i => i.id));
 const attendance = db.prepare("select instance_id, user_id, f3_name, types as type from attendance").all().filter(a => ids.has(a.instance_id));
 console.log("instances", instances.length, "attendance", attendance.length);
 
-const { wrapped } = computeAll({ instances, attendance, year: YEAR, today: TODAY });
+// New in 2026 (data/pax-created.json: F3 profile created date, start-date override, EH'd by, 2025 posts).
+// A profile start date decides; otherwise new = no 2025 posts and profile created after January
+// (January creation dates are mostly the bulk migration, so they don't count).
+const profiles = new Map(JSON.parse(readFileSync(new URL("../data/pax-created.json", import.meta.url), "utf8")).map(p => [p.user_id, {
+  newThisYear: p.start ? String(p.start).startsWith("2026") : !p.n25 && p.created >= "2026-02-01",
+  broughtBy: p.brought_by ? Number(p.brought_by) : null,
+}]));
+const { wrapped } = computeAll({ instances, attendance, year: YEAR, today: TODAY, profiles });
 console.log("wrapped", wrapped.size);
 writeFileSync(new URL("../data/eruzione-js.json", import.meta.url), JSON.stringify(wrapped.get(51695), null, 1));
 if (dry) process.exit(0);

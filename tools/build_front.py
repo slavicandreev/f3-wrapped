@@ -85,6 +85,16 @@ for old, cid in [('{name:"The Gloom Tapes",', "intro"), ('{name:"Showing up",', 
                  ('{name:"The year on one card",', "summary"), ('{name:`${nextYear} goals`,', "dare")]:
     rep(old, old.replace("{name:", f'{{id:"{cid}",name:'))
 
+# first year in F3: rookie wording on the intro + a welcome chapter after "Showing up"
+rep('${D.year} year in review', '${D.newThisYear ? `${D.year} / Rookie season` : `${D.year} year in review`}')
+rep('<p class="description">A year of showing up in the dark.</p>',
+    '<p class="description">${D.newThisYear ? "Your first year in F3. Welcome to the gloom, and what a start." : "A year of showing up in the dark."}</p>')
+rep('{id:"rank",name:"The field",', '''...(D.newThisYear ? [{id:"welcome",name:"Welcome to Legacy",tone:"signal",className:"posts",seconds:9,html:() =>
+        head("Rookie season / Welcome to F3 Legacy", "Glad you<br>showed up.",
+          `Your first post was <strong>${dateLabel.format(new Date(D.joined.date))}</strong> at ${esc(D.joined.ao)}. ${D.posts} posts later, you're not the FNG anymore.${D.broughtBy ? ` Thanks to <strong>${esc(D.broughtBy)}</strong> for bringing you out.` : ""} Happy to have you. Great work this year.`) +
+        graphic(plate("From FNG to regular", D.year, `<p class="meta">First post / <strong>${shortDate.format(new Date(D.joined.date))}, ${esc(D.joined.ao)}</strong></p><p class="meta">Posts since / <strong>${D.posts}</strong></p><p class="meta">Longest streak / <strong>${D.streak} ${D.streak === 1 ? "week" : "weeks"}</strong></p><p class="meta">Qs led / <strong>${D.qs + D.coQs}</strong></p>`))}] : []),
+      {id:"rank",name:"The field",''')
+
 # canvas images must be same-origin: logo has CORS, photos go through /api/img
 rep("  artworkLogo.src = logoSource;", '  artworkLogo.crossOrigin = "anonymous";\n  artworkLogo.src = logoSource;')
 rep("  if (coverPhoto) artworkPhoto.src = embeddedPhotos[coverPhoto.src] || coverPhoto.src;",

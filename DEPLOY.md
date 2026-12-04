@@ -31,5 +31,5 @@ In Brevo, turn off click tracking for transactional email (Transactional > Setti
 To test delivery, request a link to your own email on the home page.
 
 ## Data
-Stats cover Jan 1 – Nov 30, 2026 and are frozen: there is no nightly sync. To refresh, pull data locally
+Stats cover Jan 1 – Dec 4, 2026 and are frozen: there is no nightly sync. To refresh, pull data locally
 (`tools/pull.py`) and run `node tools/load.mjs` (cutoff set in that file). `CRON_SECRET` is no longer used.
