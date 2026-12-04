@@ -28,6 +28,8 @@ css += """
 #watch-all{display:none}
 .single #watch-all{display:inline-flex}
 .single .trackline,.single #chapters,.single #play,.single .nav-group{display:none!important}
+.welcome .plate .meta{color:#fbf0dab3}
+.welcome .plate .meta strong{color:#fbf0da}
 .shared-badge{font:600 .7rem/1.25 var(--mono);color:var(--muted);text-transform:uppercase;margin-right:12px;white-space:nowrap}
 @media(max-width:760px){.shared-badge{display:none}}
 """
@@ -76,11 +78,11 @@ rep('key: "fellowship", label: "2nd F / Fellowship", tone: "paper",',
     'id: "f2", key: "fellowship", label: "2nd F / Fellowship", tone: "paper",\n        ' + pill("f2", "2nd F gatherings", "HIMs", "showed up") + ',')
 rep('key: "faith", label: "3rd F / Faith", tone: "shadow",',
     'id: "f3", key: "faith", label: "3rd F / Faith", tone: "shadow",\n        ' + pill("f3", "3rd F events", "men", "served") + ',')
-rep('title: "Pull up<br>a chair.",', 'title: "Fellowship<br>is the glue.",')
-rep('description: "Stay for coffee. Learn what’s going on in another man’s life. Remember to ask him about it next week. That’s how the guys you work out with become the guys you call when life gets hard."',
+rep('title: "2nd F is<br>the <em>glue.</em>",', 'title: "Fellowship<br>is the glue.",')
+rep('description: "You stick around for coffee. Somebody asks how things are at home. Half an hour later the coffee’s cold, and you’re glad you stayed."',
     'description: "You start by showing up for a workout. Then you get to know the guys, hear their stories, and find yourself checking in between beatdowns. That’s what holds us together."')
 rep('title: "Carry it<br>forward.",', 'title: "Something bigger<br>than us.",')
-rep('description: "Faith starts with believing there’s something bigger than ourselves. It takes shape when we listen in the Circle of Trust, check on a man who’s gone quiet, or give our time to a neighbor who needs a hand."',
+rep('description: "Sometimes faith looks like a quiet moment in the circle. Sometimes it’s a Saturday spent helping a neighbor. Either way, it carries on after the workout ends."',
     'description: "Faith asks us to look beyond ourselves. For one man, that starts with prayer. For another, it starts with giving up a Saturday to help someone who needs him."')
 
 # stable chapter ids (used by share links)
@@ -95,7 +97,7 @@ for old, cid in [('{name:"The Gloom Tapes",', "intro"), ('{name:"Showing up",', 
 rep('${D.year} year in review', '${D.newThisYear ? `${D.year} / Rookie season` : `${D.year} year in review`}')
 rep('<p class="description">A year of showing up in the dark.</p>',
     '<p class="description">${D.newThisYear ? "Your first year in F3. Welcome to the gloom, and what a start." : "A year of showing up in the dark."}</p>')
-rep('{id:"rank",name:"The field",', '''...(D.newThisYear ? [{id:"welcome",name:"Welcome to Legacy",tone:"signal",className:"posts",seconds:9,html:() =>
+rep('{id:"rank",name:"The field",', '''...(D.newThisYear ? [{id:"welcome",name:"Welcome to Legacy",tone:"signal",className:"posts welcome",seconds:9,html:() =>
         head("Rookie season / Welcome to F3 Legacy", "Glad you<br>showed up.",
           `Your first post was <strong>${dateLabel.format(new Date(D.joined.date))}</strong> at ${esc(D.joined.ao)}. ${D.posts} posts later, you're not the FNG anymore.${D.broughtBy ? ` Thanks to <strong>${esc(D.broughtBy)}</strong> for bringing you out.` : ""} Happy to have you. Great work this year.`) +
         graphic(plate("From FNG to regular", D.year, `<p class="meta">First post / <strong>${shortDate.format(new Date(D.joined.date))}, ${esc(D.joined.ao)}</strong></p><p class="meta">Posts since / <strong>${D.posts}</strong></p><p class="meta">Longest streak / <strong>${D.streak} ${D.streak === 1 ? "week" : "weeks"}</strong></p><p class="meta">Qs led / <strong>${D.qs + D.coQs}</strong></p>`))}] : []),
@@ -208,9 +210,9 @@ js = js.replace("  function sharedChapter(", """  function reel(photos, where) {
   }
 
   function sharedChapter(""", 1)
-rep("""      className: `pillar ${key}`,
-      seconds: deck.photos.length ? 19 : 12,
-      enter: () => showPhoto(deck.index),
+rep("""      className: `pillar ${key}${deck.photos.length ? " has-photos" : ""}`,
+      seconds: deck.photos.length ? deck.photos.length * 3.5 : 12,
+      enter: () => showPhoto(0),
       html: () => head(label, title, description, stat) + graphic(
         deck.photos.length ? gallery(key, label) : `<div class="pillar-print" aria-hidden="true"><i></i><i></i><i></i></div>`
       )""", """      className: `pillar ${key}${deck.photos.length ? " reel-scene" : ""}`,
