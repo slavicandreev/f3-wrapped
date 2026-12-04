@@ -76,6 +76,9 @@ rep('key: "fellowship", label: "2nd F / Fellowship", tone: "paper",',
     'id: "f2", key: "fellowship", label: "2nd F / Fellowship", tone: "paper",\n        ' + pill("f2", "2nd F gatherings", "HIMs", "showed up") + ',')
 rep('key: "faith", label: "3rd F / Faith", tone: "shadow",',
     'id: "f3", key: "faith", label: "3rd F / Faith", tone: "shadow",\n        ' + pill("f3", "3rd F events", "men", "served") + ',')
+rep('title: "Carry it<br>forward.",', 'title: "Something bigger<br>than us.",')
+rep('description: "Faith starts with believing there’s something bigger than ourselves. It takes shape when we listen in the Circle of Trust, check on a man who’s gone quiet, or give our time to a neighbor who needs a hand."',
+    'description: "Faith asks us to look beyond ourselves. For one man, that starts with prayer. For another, it starts with giving up a Saturday to help someone who needs him."')
 
 # stable chapter ids (used by share links)
 for old, cid in [('{name:"The Gloom Tapes",', "intro"), ('{name:"Showing up",', "posts"), ('{name:"The field",', "rank"),
