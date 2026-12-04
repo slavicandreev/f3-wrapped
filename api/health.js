@@ -7,10 +7,9 @@ export default async function handler(req, res) {
   let database = "ok";
   try { await rpc("raw_index", { p_year: 1900 }); } catch (e) { database = e.message.includes("42501") || e.message.includes("forbidden") ? "APP_SECRET wrong" : e.message.slice(0, 80); }
   let mailer = process.env.BREVO_API_KEY ? "brevo" : process.env.GMAIL_USER ? "gmail" : "none";
-  if (mailer === "brevo") {
-    const r = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": process.env.BREVO_API_KEY, accept: "application/json" } }).catch(() => null);
-    mailer += r?.ok ? " (key ok)" : ` (key rejected: ${r?.status ?? "no response"})`;
-  }
+  // Brevo keys can be limited to sending only, so there is no harmless call that proves the key works.
+  // Request a link to your own email to test delivery.
+  if (mailer === "brevo" && !process.env.MAIL_FROM) mailer += " (MAIL_FROM missing)";
   res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify({ set, database, mailer }, null, 2));
 }

@@ -25,3 +25,7 @@ Pushes to `main` deploy automatically. Supabase (schema, 2026 Wrappeds, assets) 
 Routes: `/` get your link · `/me/<token>` emailed link · `/w/<user_id>` your Wrapped · `/s/<token>` public share · `/s/<token>/c/<chapter>` one card · `/logout`.
 
 In Brevo, turn off click tracking for transactional email (Transactional > Settings) so the private link isn't rewritten through Brevo's tracker.
+
+## Checking the setup
+`/api/health` lists which settings are present (true/false only), whether the database answers, and which mailer is used.
+To test delivery, request a link to your own email on the home page.
