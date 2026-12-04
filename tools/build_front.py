@@ -82,7 +82,7 @@ rep('''  function sharedChapter({key, label, title, description, tone}) {
 rep('html: () => head(label, title, description) + graphic(', 'html: () => head(label, title, description, stat) + graphic(')
 pill = lambda k, ev, people, verb: (f'''stat: D.{k}.mine
           ? `<p class="split-stat"><b>${{D.{k}.mine}}</b> {ev} you made it to, of ${{D.{k}.events}} in ${{esc(D.region)}}</p>`
-          : `<p class="split-stat"><b>${{D.{k}.events}}</b> {ev} in ${{esc(D.region)}} this year. ${{D.{k}.attendees}} {people} {verb}.</p>`''')
+          : D.{k}.events ? `<p class="split-stat"><b>${{D.{k}.events}}</b> {ev} in ${{esc(D.region)}} this year. ${{D.{k}.attendees}} {people} {verb}.</p>` : ""''')
 rep('key: "fellowship", label: "2nd F / Fellowship", tone: "paper",',
     'id: "f2", key: "fellowship", label: "2nd F / Fellowship", tone: "paper",\n        ' + pill("f2", "2nd F gatherings", "HIMs", "showed up") + ',')
 rep('key: "faith", label: "3rd F / Faith", tone: "shadow",',
