@@ -41,9 +41,12 @@ const profiles = new Map(JSON.parse(readFileSync(new URL("../data/pax-created.js
   newThisYear: p.start ? String(p.start).startsWith("2026") : !p.n25 && p.created >= "2026-02-01",
   broughtBy: p.brought_by ? Number(p.brought_by) : null,
 }]));
-// One pool: PAX cross-post a lot between Legacy, Frisco and Blacklands, so every PAX, AO and workout across the three
-// counts together as "Unified Legacy" (rank, averages, 2nd F / 3rd F). i.region still records where each workout was.
-const { wrapped } = computeAll({ instances, attendance, year: YEAR, today: TODAY, profiles, region: "Unified Legacy" });
+// Every workout in the three regions counts toward a PAX's own numbers. Rank, averages and 2nd F / 3rd F compare him
+// with PAX who have the same home region on their F3 profile; if that is none of the three, with where most of his posts were.
+const REGION_NAMES = Object.fromEntries(SOURCES.map(s => [s.id, s.region("9999")]));
+const homeRegion = new Map(JSON.parse(readFileSync(new URL("../data/pax-created.json", import.meta.url), "utf8"))
+  .filter(p => REGION_NAMES[p.home]).map(p => [p.user_id, REGION_NAMES[p.home]]));
+const { wrapped } = computeAll({ instances, attendance, year: YEAR, today: TODAY, profiles, regionOf: i => i.region, homeRegion });
 const byRegion = {}; for (const w of wrapped.values()) byRegion[w.region] = (byRegion[w.region] || 0) + 1;
 console.log("by home region", JSON.stringify(byRegion));
 console.log("wrapped", wrapped.size);
