@@ -85,6 +85,37 @@ rep('title: "Carry it<br>forward.",', 'title: "Something bigger<br>than us.",')
 rep('description: "Sometimes faith looks like a quiet moment in the circle. Sometimes it’s a Saturday spent helping a neighbor. Either way, it carries on after the workout ends."',
     'description: "Faith asks us to look beyond ourselves. For one man, that starts with prayer. For another, it starts with giving up a Saturday to help someone who needs him."')
 
+# persona titles: a wider set so most PAX get a specific one (first match wins)
+_ps = js.index("  const persona = [\n"); _pe = js.index("  ].find(item => item[0]);\n", _ps)
+js = js[:_ps] + """  const ruckRun = (D.types || []).filter(([t]) => t === "Ruck" || t === "Run").reduce((sum, [, n]) => sum + n, 0);
+  const homeShare = D.posts ? ((D.topAos || [])[0]?.[1] || 0) / D.posts : 0;
+  const saturdays = (D.weekdays || [])[5] || 0;
+  const rookie = !!D.newThisYear;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const persona = [
+    [D.posts >= 150, "The Iron PAX", "The AO has your shape worn into the asphalt.", ["Allergic to the Fartsack", "Unstoppable"]],
+    [D.qs >= 12 && D.topPct <= 10, "The Gloom Captain", "You lead from the front. You probably park there, too.", [`${D.qs} Qs led`, `Top ${D.topPct}%`, `${exercise[0]} evangelist`]],
+    [D.fngsAtQs >= 6, "The Shepherd", "You bring men into the gloom and make them feel like they belong.", ["FNG magnet", "Leaves no man behind"]],
+    [D.distinctAos >= 7, "The Road Warrior", "If there’s a flag in the ground, odds are you’ve stood next to it.", [`${D.distinctAos} AOs`, "Explorer"]],
+    [D.streak >= 20, "The Metronome", "Week in, week out. Rain, heat, gloom.", [`${D.streak}-week streak`, "Consistent"]],
+    [rookie && D.posts >= 25, "All In", "You didn’t dip a toe in. You jumped.", [`${D.posts} posts in year one`, "No warm-up needed"]],
+    [rookie && D.qs >= 1, "The Q Cadet", "Most guys wait a year. You grabbed the shovel flag.", [plural(D.qs, "Q") + " led", "Rookie with a whistle"]],
+    [D.qs >= 3, "The Reliable Q", "When the Q sheet had a hole, your name filled it.", [`${D.qs} Qs led`, "Always says yes"]],
+    [D.posts >= 75, "The Regular", "Half the year, you were the first car in the lot.", [`${D.posts} posts`, "Part of the furniture"]],
+    [(D.f3?.mine || 0) >= 2, "The Servant", "You show up on Saturdays for things that aren’t workouts.", [plural(D.f3.mine, "3rd F event"), "Hands and feet"]],
+    [(D.f2?.mine || 0) >= 3, "The Social Chair", "You stayed for the coffee. And the cookout. And the cigars.", [plural(D.f2.mine, "2nd F gathering"), "Stays after"]],
+    [D.posts >= 10 && ruckRun * 2 >= D.posts, "The Road Dog", "Miles over merkins. The pavement knows you by name.", [plural(ruckRun, "ruck and run"), "Built for distance"]],
+    [D.posts >= 10 && saturdays * 2 >= D.posts, "The Saturday Warrior", "Weekdays are busy. Saturdays belong to the gloom.", [plural(saturdays, "Saturday"), "Weekend HIM"]],
+    [D.uniquePartners >= 40, "The Connector", "You know everybody, and everybody knows you.", [`${D.uniquePartners} PAX side by side`, "Never a stranger"]],
+    [D.posts >= 10 && D.first >= `${D.year}-07-01`, "The Late Bloomer", "Started late, finished strong.", [`First post ${shortDate.format(new Date(D.first))}`, "Making up for lost time"]],
+    [D.streak >= 5, "The Steady Hand", "Not flashy. Just there, week after week.", [`${D.streak}-week streak`, "Dependable"]],
+    [D.posts >= 8 && homeShare >= 0.8, "The Home Guard", `You don’t visit ${esc(home[0])}. You run it.`, [`${Math.round(homeShare * 100)}% at ${home[0]}`, "Holds the fort"]],
+    [D.distinctAos >= 4, "The AO Hopper", "Different day, different flag. You like to keep it fresh.", [`${D.distinctAos} AOs`, "Always exploring"]],
+    [D.fngsSeen >= 5, "The Welcome Committee", "You were the first handshake for a lot of new guys.", [plural(D.fngsSeen, "FNG") + " welcomed", "Friendly face"]],
+    [rookie, "The Fresh Face", "Welcome to the gloom. The second post is the hardest. Make it.", ["Year one", "Just getting started"]],
+    [true, "The Wildcard", "Nobody knows when you’ll show up. That’s what makes it fun.", [plural(D.posts, "post"), "Keeps us guessing"]]
+""" + js[_pe:]
+
 # stable chapter ids (used by share links)
 for old, cid in [('{name:"The Gloom Tapes",', "intro"), ('{name:"Showing up",', "posts"), ('{name:"The field",', "rank"),
                  ('{name:"The streak",', "streak"), ('{name:"The weekly rhythm",', "rhythm"), ('{name:"Home ground",', "ao"),
