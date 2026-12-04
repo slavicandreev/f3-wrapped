@@ -165,6 +165,7 @@ rep('const status = $(goals ? "#goal-feedback" : "#share-feedback");', 'const st
 rep('      share: () => deliverCard(true),', '      share: () => deliverCard(true),\n      "share-wrapped": () => shareWrapped(),')
 
 # region-specific wording: each PAX sees his home region
+rep('<b>${D.distinctAos} of ${D.regionAos}</b> AOs visited', '<b>${D.distinctAos}</b> ${D.distinctAos === 1 ? "AO" : "AOs"} visited')
 rep('<div class="poster-top">F3 Legacy · ${D.year}', '<div class="poster-top">${esc(D.region)} · ${D.year}')
 rep('label("F3 LEGACY", 694, 1813, 330, 37);', 'label(D.region.toUpperCase(), 694, 1813, 330, 37);')
 rep('label(`F3 LEGACY  /  ${goals', 'label(`${D.region.toUpperCase()}  /  ${goals')
