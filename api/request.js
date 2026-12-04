@@ -23,8 +23,9 @@ export default async function handler(req, res) {
     const user = await findUserByEmail(email);
     const token = user && (await rpc("login_create", { p_user_id: user.id }));
     if (token) {
-      const host = req.headers["x-forwarded-host"] || req.headers.host;
-      await sendWrappedLink({ to: email, name: cleanName(user.f3Name), link: `https://${host}/me/${token}` });
+      // Always link to the main site, never to a one-off deployment address.
+      const site = (process.env.SITE_URL || "https://f3-wrapped.vercel.app").replace(/\/$/, "");
+      await sendWrappedLink({ to: email, name: cleanName(user.f3Name), link: `${site}/me/${token}` });
     }
   } catch (e) {
     // Logged without the email address. The visitor still gets the same answer.
