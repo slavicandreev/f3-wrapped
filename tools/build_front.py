@@ -130,8 +130,8 @@ for old, cid in [('{name:"The Gloom Tapes",', "intro"), ('{name:"Showing up",', 
 rep('${D.year} year in review', '${D.newThisYear ? `${D.year} / Rookie season` : `${D.year} year in review`}')
 rep('<p class="description">A year of showing up in the dark.</p>',
     '<p class="description">${D.newThisYear ? "Your first year in F3. Welcome to the gloom, and what a start." : "A year of showing up in the dark."}</p>')
-rep('{id:"rank",name:"The field",', '''...(D.newThisYear ? [{id:"welcome",name:"Welcome to Legacy",tone:"signal",className:"posts welcome",seconds:9,html:() =>
-        head("Rookie season / Welcome to F3 Legacy", "Glad you<br>showed up.",
+rep('{id:"rank",name:"The field",', '''...(D.newThisYear ? [{id:"welcome",name:`Welcome to ${D.region.replace(/^F3 /, "")}`,tone:"signal",className:"posts welcome",seconds:9,html:() =>
+        head(`Rookie season / Welcome to ${esc(D.region)}`, "Glad you<br>showed up.",
           `Your first post was <strong>${dateLabel.format(new Date(D.joined.date))}</strong> at ${esc(D.joined.ao)}. ${D.posts} posts later, you're not the FNG anymore.${D.broughtBy ? ` Thanks to <strong>${esc(D.broughtBy)}</strong> for bringing you out.` : ""} Happy to have you. Great work this year.`) +
         graphic(plate("From FNG to regular", D.year, `<p class="meta">First post / <strong>${shortDate.format(new Date(D.joined.date))}, ${esc(D.joined.ao)}</strong></p><p class="meta">Posts since / <strong>${D.posts}</strong></p><p class="meta">Longest streak / <strong>${D.streak} ${D.streak === 1 ? "week" : "weeks"}</strong></p><p class="meta">Qs led / <strong>${D.qs + D.coQs}</strong></p>`))}] : []),
       {id:"rank",name:"The field",''')
@@ -143,6 +143,13 @@ rep('''"Save or share your recap card.",
           `<div class="actions"><button class="action" data-action="share">${icon("share")} Share recap card</button><button class="action outline" data-action="share-wrapped">${icon("share")} ${W.mode === "shared" ? "Share this Wrapped" : "Share your F3 Wrapped"}</button></div><p id="recap-feedback" class="feedback" role="status"></p>`)''')
 rep('const status = $(goals ? "#goal-feedback" : "#share-feedback");', 'const status = $(goals ? "#goal-feedback" : "#recap-feedback");')
 rep('      share: () => deliverCard(true),', '      share: () => deliverCard(true),\n      "share-wrapped": () => shareWrapped(),')
+
+# region-specific wording (Frisco / Blacklands PAX see their own region)
+rep('<div class="poster-top">F3 Legacy · ${D.year}', '<div class="poster-top">${esc(D.region)} · ${D.year}')
+rep('label("F3 LEGACY", 694, 1813, 330, 37);', 'label(D.region.toUpperCase(), 694, 1813, 330, 37);')
+rep('label(`F3 LEGACY  /  ${goals', 'label(`${D.region.toUpperCase()}  /  ${goals')
+rep('"Post at every F3 Legacy AO"', '`Post at every ${D.region} AO`')
+rep('label("F3 Legacy · North Texas", 85, 1819, 910, 32);', 'label(`${D.region} · North Texas`, 85, 1819, 910, 32);')
 
 # canvas images must be same-origin: logo has CORS, photos go through /api/img
 rep("  artworkLogo.src = logoSource;", '  artworkLogo.crossOrigin = "anonymous";\n  artworkLogo.src = logoSource;')
