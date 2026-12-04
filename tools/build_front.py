@@ -191,6 +191,40 @@ runWrapped(W, W.logo, {}, W.sharedPhotos || {fellowship: [], faith: []});
 })();
 '''
 assert "base64" not in js
+# 2nd F / 3rd F: when shared photos exist, two moving photo strips frame the card (top and bottom)
+js = js.replace("  function sharedChapter(", """  function reel(photos, where) {
+    const half = Math.ceil(photos.length / 2);
+    const part = where === "top" ? photos.slice(0, half) : photos.slice(half);
+    const set = part.length >= 3 ? part : photos;
+    const frames = [0, 1, 2].flatMap(copy => set.map(p =>
+      `<img src="${esc(p.src)}" alt="${copy ? "" : esc(p.alt || "")}"${copy ? ' aria-hidden="true"' : ""} decoding="async" draggable="false">`)).join("");
+    return `<div class="reel ${where}"><div class="reel-track" style="--reel-time:${set.length * 7}s">${frames}</div></div>`;
+  }
+
+  function sharedChapter(""", 1)
+rep("""      className: `pillar ${key}`,
+      seconds: deck.photos.length ? 19 : 12,
+      enter: () => showPhoto(deck.index),
+      html: () => head(label, title, description, stat) + graphic(
+        deck.photos.length ? gallery(key, label) : `<div class="pillar-print" aria-hidden="true"><i></i><i></i><i></i></div>`
+      )""", """      className: `pillar ${key}${deck.photos.length ? " reel-scene" : ""}`,
+      seconds: deck.photos.length ? 14 : 12,
+      html: () => deck.photos.length
+        ? reel(deck.photos, "top") + head(label, title, description, stat) + reel(deck.photos, "bottom")
+        : head(label, title, description, stat) + graphic(`<div class="pillar-print" aria-hidden="true"><i></i><i></i><i></i></div>`)""")
+css += """
+.scene.reel-scene{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;align-content:stretch;align-items:center;gap:clamp(14px,2.6vh,30px);padding:0}
+.reel-scene .copy{width:auto;max-width:min(780px,calc(100% - 40px));margin:0 auto;padding:0;justify-self:center;align-self:center}
+.reel-scene .headline{font-size:clamp(2.7rem,6.4vw,6.4rem)}
+.reel{position:relative;height:clamp(104px,19vh,230px);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.reel-track{display:flex;height:100%;width:max-content;animation:reel-move var(--reel-time,42s) linear infinite}
+.reel.bottom .reel-track{animation-direction:reverse}
+.reel img{height:100%;width:auto;margin-right:10px;object-fit:cover;border:5px solid #f7efe2;box-shadow:0 6px 18px #00000033;transform:rotate(-.6deg)}
+.reel img:nth-child(even){transform:rotate(.7deg)}
+@keyframes reel-move{from{transform:translateX(0)}to{transform:translateX(-33.3333%)}}
+@media (prefers-reduced-motion:reduce){.reel-track{animation:none}}
+"""
+
 out = root / "build"
 out.mkdir(exist_ok=True)
 h = hashlib.sha256((css + js).encode()).hexdigest()[:10]
