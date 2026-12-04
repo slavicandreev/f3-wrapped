@@ -46,7 +46,7 @@ const byRegion = {}; for (const w of wrapped.values()) byRegion[w.region] = (byR
 console.log("by home region", JSON.stringify(byRegion));
 console.log("wrapped", wrapped.size);
 writeFileSync(new URL("../data/eruzione-js.json", import.meta.url), JSON.stringify(wrapped.get(51695), null, 1));
-if (dry) process.exit(0);
+if (dry) { writeFileSync(new URL("../data/wrapped-dry.json", import.meta.url), JSON.stringify([...wrapped])); process.exit(0); }
 
 for (let i = 0; i < instances.length; i += 100) {
   const chunk = instances.slice(i, i + 100).map(({ region, ...rest }) => rest), cids = new Set(chunk.map(c => c.id));

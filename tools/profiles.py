@@ -1,5 +1,5 @@
-# Build data/pax-created.json for everyone who posted in 2026 (Legacy + Frisco):
-# 2025 / 2026 post counts across both regions, first post, and F3 profile created date,
+# Build data/pax-created.json for everyone who posted in 2026 (Legacy, Frisco, Blacklands):
+# 2025 / 2026 post counts across all three regions, first post, and F3 profile created date,
 # start-date override and who brought him out. Profiles already in the file are reused.
 # usage: python3 -I tools/profiles.py [TODAY]
 import json, sqlite3, sys, time, urllib.request, pathlib
@@ -17,7 +17,7 @@ def get(path):
     raise SystemExit("failed " + path)
 
 posts = {}  # user_id -> {instance_id: date}
-for name in ["legacy.db", "frisco.db"]:
+for name in ["legacy.db", "frisco.db", "blacklands.db"]:
     db = sqlite3.connect(ROOT / "data" / name)
     for uid, iid, date in db.execute("select a.user_id, a.instance_id, i.date from attendance a join instances i on i.id = a.instance_id where i.date <= ?", (TODAY,)):
         posts.setdefault(uid, {})[iid] = date
