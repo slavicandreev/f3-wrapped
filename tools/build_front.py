@@ -76,9 +76,9 @@ rep('key: "fellowship", label: "2nd F / Fellowship", tone: "paper",',
     'id: "f2", key: "fellowship", label: "2nd F / Fellowship", tone: "paper",\n        ' + pill("f2", "2nd F gatherings", "HIMs", "showed up") + ',')
 rep('key: "faith", label: "3rd F / Faith", tone: "shadow",',
     'id: "f3", key: "faith", label: "3rd F / Faith", tone: "shadow",\n        ' + pill("f3", "3rd F events", "men", "served") + ',')
-rep('title: "Pull up<br>a chair.",', 'title: "More than<br>a workout.",')
+rep('title: "Pull up<br>a chair.",', 'title: "Fellowship<br>is the glue.",')
 rep('description: "Stay for coffee. Learn what’s going on in another man’s life. Remember to ask him about it next week. That’s how the guys you work out with become the guys you call when life gets hard."',
-    'description: "Fellowship is what happens after the six-pack is done. For one man, it’s coffee in the parking lot. For another, it’s a text the day after he mentioned something hard."')
+    'description: "You start by showing up for a workout. Then you get to know the guys, hear their stories, and find yourself checking in between beatdowns. That’s what holds us together."')
 rep('title: "Carry it<br>forward.",', 'title: "Something bigger<br>than us.",')
 rep('description: "Faith starts with believing there’s something bigger than ourselves. It takes shape when we listen in the Circle of Trust, check on a man who’s gone quiet, or give our time to a neighbor who needs a hand."',
     'description: "Faith asks us to look beyond ourselves. For one man, that starts with prayer. For another, it starts with giving up a Saturday to help someone who needs him."')
