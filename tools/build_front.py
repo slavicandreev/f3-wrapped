@@ -136,6 +136,14 @@ rep('{id:"rank",name:"The field",', '''...(D.newThisYear ? [{id:"welcome",name:"
         graphic(plate("From FNG to regular", D.year, `<p class="meta">First post / <strong>${shortDate.format(new Date(D.joined.date))}, ${esc(D.joined.ao)}</strong></p><p class="meta">Posts since / <strong>${D.posts}</strong></p><p class="meta">Longest streak / <strong>${D.streak} ${D.streak === 1 ? "week" : "weeks"}</strong></p><p class="meta">Qs led / <strong>${D.qs + D.coQs}</strong></p>`))}] : []),
       {id:"rank",name:"The field",''')
 
+# recap card: two share options, the image or a link to the whole Wrapped
+rep('''"Save or share your recap card.",
+          `<div class="actions"><button class="action" data-action="save">${icon("save")} Save image</button><button class="action outline" data-action="share">${icon("share")} Share</button></div><p id="share-feedback" class="feedback" role="status"></p>`)''',
+    '''"Share the recap card, or send your whole Wrapped.",
+          `<div class="actions"><button class="action" data-action="share">${icon("share")} Share recap card</button><button class="action outline" data-action="share-wrapped">${icon("share")} ${W.mode === "shared" ? "Share this Wrapped" : "Share your F3 Wrapped"}</button></div><p id="recap-feedback" class="feedback" role="status"></p>`)''')
+rep('const status = $(goals ? "#goal-feedback" : "#share-feedback");', 'const status = $(goals ? "#goal-feedback" : "#recap-feedback");')
+rep('      share: () => deliverCard(true),', '      share: () => deliverCard(true),\n      "share-wrapped": () => shareWrapped(),')
+
 # canvas images must be same-origin: logo has CORS, photos go through /api/img
 rep("  artworkLogo.src = logoSource;", '  artworkLogo.crossOrigin = "anonymous";\n  artworkLogo.src = logoSource;')
 rep("  if (coverPhoto) artworkPhoto.src = embeddedPhotos[coverPhoto.src] || coverPhoto.src;",
@@ -171,6 +179,25 @@ rep('''  go(0);
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Could not create a link");
     shareToken = (await res.json()).token;
     return shareToken;
+  }
+  async function shareWrapped() {
+    const status = $("#recap-feedback");
+    try {
+      await ensureToken();
+    } catch (error) {
+      if (status) status.textContent = error.message;
+      return;
+    }
+    const url = links().full, title = `${D.name}'s F3 Wrapped ${D.year}`;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({title, url}); return; } catch (error) { if (error.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      if (status) status.textContent = "Link copied. Paste it anywhere.";
+    } catch {
+      if (status) status.textContent = url;
+    }
   }
   $("#share-open").addEventListener("click", () => {
     $("#share-feedback").textContent = "";
