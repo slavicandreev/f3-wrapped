@@ -24,6 +24,10 @@
       "destination": "/api/wrapped?id=:id"
     },
     {
+      "source": "/og.png",
+      "destination": "/api/og"
+    },
+    {
       "source": "/s/:token/og.png",
       "destination": "/api/og?token=:token"
     },

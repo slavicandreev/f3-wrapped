@@ -62,8 +62,32 @@ function card(d, photo) {
   return h("div", { width: 1200, height: 630, backgroundColor: INK }, [left, right]);
 }
 
+// home page card: no PAX data, just the invite
+function homeCard() {
+  const left = h("div", { flexDirection: "column", justifyContent: "space-between", width: 660, height: 630, boxSizing: "border-box", paddingTop: 50, paddingBottom: 50, paddingLeft: 60, paddingRight: 30 }, [
+    h("div", { alignItems: "center" }, [
+      { type: "img", props: { src: LOGO, width: 72, height: 77, style: { marginRight: 18 } } },
+      h("div", { fontFamily: "Inter", fontWeight: 700, fontSize: 18, letterSpacing: 2, color: SIGNAL }, "F3 LEGACY · FRISCO · BLACKLANDS"),
+    ]),
+    h("div", { flexDirection: "column" }, [
+      h("div", { fontFamily: "Barlow", fontWeight: 900, fontSize: 118, lineHeight: 0.92, color: CREAM }, "YOUR 2026"),
+      h("div", { fontFamily: "Barlow", fontWeight: 900, fontSize: 118, lineHeight: 0.92, color: SIGNAL }, "F3 WRAPPED"),
+    ]),
+    h("div", { fontFamily: "Inter", fontWeight: 500, fontSize: 26, lineHeight: 1.35, color: MUTED }, "Posts, Qs, streaks and the AOs that made your year."),
+  ]);
+  const right = h("div", { width: 540, height: 630, alignItems: "center", justifyContent: "center", backgroundColor: SIGNAL }, [
+    { type: "img", props: { src: LOGO, width: 300, height: 322 } },
+  ]);
+  return h("div", { width: 1200, height: 630, backgroundColor: INK }, [left, right]);
+}
+
 export default async function handler(req, res) {
   const token = String(req.query.token || "");
+  if (!token) {
+    const svg = await satori(homeCard(), { width: 1200, height: 630, fonts: FONTS });
+    res.writeHead(200, { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=86400" });
+    return res.end(new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng());
+  }
   const data = /^[A-Za-z0-9_-]{20,24}$/.test(token) ? await rpc("share_get", { p_token: token }).catch(() => null) : null;
   if (!data) { res.writeHead(404, { "cache-control": "no-store" }); return res.end(); }
   const svg = await satori(card(data, await coverPhoto(data)), { width: 1200, height: 630, fonts: FONTS });

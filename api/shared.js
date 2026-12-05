@@ -1,5 +1,5 @@
 import { rpc } from "../lib/db.js";
-import { html, esc, allowed, ip } from "../lib/http.js";
+import { html, esc, allowed, ip, siteUrl } from "../lib/http.js";
 import { wrappedPage, plainPage, head } from "../lib/page.js";
 const CARD_TITLES = { intro: "2026 F3 Wrapped", posts: "Showing up", welcome: "Welcome to F3", years: "Years in F3", rank: "The field", streak: "The streak", rhythm: "The weekly rhythm",
   ao: "Home ground", q: "Taking the Q", shield: "Who had your six", exercises: "The beatdown", photos: "The contact sheet",
@@ -15,9 +15,7 @@ export default async function handler(req, res) {
   const { userId, shareToken, ...rest } = data;
   const card = String(req.query.card || "");
   // link previews (Facebook, iMessage, WhatsApp, Instagram DMs): big image with his photo and numbers
-  // preview links stay on the domain that was shared (each host has its own robots.txt standing with Facebook)
-  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").toLowerCase();
-  const site = /^(f3-wrapped\.vercel\.app|[a-z0-9-]+\.f3legacydfw\.com)$/.test(host) ? `https://${host}` : (process.env.SITE_URL || "https://f3-wrapped.vercel.app").replace(/\/$/, "");
+  const site = siteUrl(req); // preview links stay on the domain that was shared
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const og = {
     image: `${site}/s/${token}/og.png`,

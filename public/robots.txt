@@ -1,4 +1,4 @@
-# Link-preview bots may read shared links (/s/...) so posts show the preview card.
+# Link-preview bots may read the home page (/) and shared links (/s/...) so posts show a preview card.
 # Everything else, and every other crawler, stays out.
 User-agent: facebookexternalhit
 User-agent: Facebot
@@ -9,6 +9,8 @@ User-agent: Slackbot-LinkExpanding
 User-agent: WhatsApp
 User-agent: TelegramBot
 User-agent: Discordbot
+Allow: /$
+Allow: /og.png$
 Allow: /s/
 Disallow: /
 

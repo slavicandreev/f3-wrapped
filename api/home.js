@@ -1,5 +1,5 @@
 import { plainPage } from "../lib/page.js";
-import { html, redirect, sessionUser } from "../lib/http.js";
+import { html, redirect, sessionUser, siteUrl } from "../lib/http.js";
 import { CAPTCHA_SITE_KEY } from "../lib/captcha.js";
 
 export default function handler(req, res) {
@@ -7,6 +7,8 @@ export default function handler(req, res) {
   if (me) return redirect(res, `/w/${me}`);
   html(res, 200, plainPage({
     title: "Get your 2026 F3 Wrapped · F3 Legacy",
+    description: "Every post, every Q, every 0530 alarm. See your 2026 in F3: posts, Qs, streaks and the AOs that made your year.",
+    og: { image: `${siteUrl(req)}/og.png`, url: siteUrl(req), title: "Get your 2026 F3 Wrapped" },
     body: `<h1>Your 2026<br><em>in the gloom.</em></h1>
     <p>Every post, every Q, every 0530 alarm. Enter the email on your F3 Nation profile and we'll send your Wrapped.</p>
     <form id="get" novalidate>
