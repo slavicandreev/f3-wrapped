@@ -14,12 +14,20 @@ export default async function handler(req, res) {
   if (!data) return html(res, 404, gone());
   const { userId, shareToken, ...rest } = data;
   const card = String(req.query.card || "");
+  // link previews (Facebook, iMessage, WhatsApp, Instagram DMs): big image with his photo and numbers
+  const site = (process.env.SITE_URL || `https://${req.headers["x-forwarded-host"] || req.headers.host}`).replace(/\/$/, "");
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const og = {
+    image: `${site}/s/${token}/og.png`,
+    title: `${rest.name}'s ${rest.year} F3 Wrapped`,
+    description: `${plural(rest.posts, "post")}, ${plural(rest.qs || 0, "Q")} led, a ${rest.streak}-week streak. See ${rest.name}'s year in ${rest.region || "F3"}.`,
+  };
   if (card) {
     // link-preview page for one chapter, then on to the story
     const name = CARD_TITLES[card] || "F3 Wrapped";
     const target = `/s/${token}${CARD_TITLES[card] ? `#${card}` : ""}`;
-    return html(res, 200, `${head({ title: `${rest.name}'s F3 Wrapped: ${name}`, description: `${rest.name}'s ${rest.year} F3 Legacy year in review: ${name}.` })}
+    return html(res, 200, `${head({ title: `${rest.name}'s F3 Wrapped: ${name}`, description: og.description, og: { ...og, title: `${rest.name}'s F3 Wrapped: ${name}`, url: `${site}/s/${token}/c/${card}` } })}
 <body><p style="padding:24px">Opening <a href="${esc(target)}">${esc(rest.name)}'s Wrapped</a>…</p><script>location.replace(${JSON.stringify(target)})</script></body></html>`, { "cache-control": "public, max-age=300" });
   }
-  html(res, 200, wrappedPage({ data: rest, mode: "shared", userId: null, shareToken }));
+  html(res, 200, wrappedPage({ data: rest, mode: "shared", userId: null, shareToken, og: { ...og, url: `${site}/s/${token}` } }));
 }
