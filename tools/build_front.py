@@ -165,6 +165,11 @@ rep('const status = $(goals ? "#goal-feedback" : "#share-feedback");', 'const st
 rep('      share: () => deliverCard(true),', '      share: () => deliverCard(true),\n      "share-wrapped": () => shareWrapped(),')
 
 # region-specific wording: each PAX sees his home region
+# name: "2026 F3 Wrapped" instead of "The Gloom Tapes"
+rep('{id:"intro",name:"The Gloom Tapes",', '{id:"intro",name:`${D.year} F3 Wrapped`,')
+rep('<span class="line"><span>The Gloom</span></span><span class="line"><span>Tapes.</span></span>', '<span class="line"><span>${D.year} F3</span></span><span class="line"><span>Wrapped.</span></span>')
+rep('label(`THE GLOOM TAPES  /  ${D.year}`, 55, 964, 960, 37);', 'label(`${D.year} F3 WRAPPED`, 55, 964, 960, 37);')
+rep(': `THE GLOOM TAPES ${D.year}`}`', ': `${D.year} F3 WRAPPED`}`')
 rep('<b>${D.distinctAos} of ${D.regionAos}</b> AOs visited', '<b>${D.distinctAos}</b> ${D.distinctAos === 1 ? "AO" : "AOs"} visited')
 rep('<div class="poster-top">F3 Legacy · ${D.year}', '<div class="poster-top">${esc(D.region)} · ${D.year}')
 rep('label("F3 LEGACY", 694, 1813, 330, 37);', 'label(D.region.toUpperCase(), 694, 1813, 330, 37);')
