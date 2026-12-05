@@ -15,7 +15,9 @@ export default async function handler(req, res) {
   const { userId, shareToken, ...rest } = data;
   const card = String(req.query.card || "");
   // link previews (Facebook, iMessage, WhatsApp, Instagram DMs): big image with his photo and numbers
-  const site = (process.env.SITE_URL || `https://${req.headers["x-forwarded-host"] || req.headers.host}`).replace(/\/$/, "");
+  // preview links stay on the domain that was shared (each host has its own robots.txt standing with Facebook)
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").toLowerCase();
+  const site = /^(f3-wrapped\.vercel\.app|[a-z0-9-]+\.f3legacydfw\.com)$/.test(host) ? `https://${host}` : (process.env.SITE_URL || "https://f3-wrapped.vercel.app").replace(/\/$/, "");
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const og = {
     image: `${site}/s/${token}/og.png`,
