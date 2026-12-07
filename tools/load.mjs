@@ -1,7 +1,7 @@
 // One-time load: push the locally pulled data (data/legacy.db, frisco.db, blacklands.db) into Supabase,
 // compute every Wrapped with lib/compute.js and upload them.
 // usage: NODE_USE_ENV_PROXY=1 node tools/load.mjs [--dry]
-// There is no automatic sync: rerun this after pulling fresh data with tools/pull.py.
+// Daily updates are done by api/cron.js (lib/sync.js); this script was the initial load.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync } from "node:fs";
 import { computeAll } from "../lib/compute.js";

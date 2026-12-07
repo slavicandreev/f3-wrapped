@@ -19,6 +19,7 @@ Pushes to `main` deploy automatically. Supabase (schema, 2026 Wrappeds, assets) 
 | MAIL_FROM_NAME | optional, defaults to "F3 Legacy Wrapped" |
 | GMAIL_USER, GMAIL_APP_PASSWORD | fallback when BREVO_API_KEY is not set: a Gmail address + app password |
 | TURNSTILE_SITE_KEY, TURNSTILE_SECRET | Cloudflare Turnstile widget keys; without them the captcha is skipped (rate limits still apply) |
+| CRON_SECRET | random string; Vercel sends it to the daily stats job (`/api/cron`) |
 
 `SITE_PASSWORD_SHA256` is no longer used. Bump `SESSION_VERSION` to sign everyone out.
 
@@ -31,5 +32,10 @@ In Brevo, turn off click tracking for transactional email (Transactional > Setti
 To test delivery, request a link to your own email on the home page.
 
 ## Data
-Stats cover Jan 1 – Dec 4, 2026 and are frozen: there is no nightly sync. To refresh, pull data locally
-(`tools/pull.py`) and run `node tools/load.mjs` (cutoff set in that file). `CRON_SECRET` is no longer used.
+A Vercel Cron job (`/api/cron`, daily 09:00 UTC = 3 AM Central) refreshes the stats through yesterday:
+it re-pulls the last 10 days of events in Legacy, Frisco and Blacklands from F3 Nation (late and edited
+backblasts, deleted events), fetches profiles for new PAX, recomputes every Wrapped and saves it.
+The Jan 1 run picks up Dec 31; after that it does nothing, so the 2026 Wrapped stays final.
+It needs **CRON_SECRET** (any long random string) in the Vercel environment variables; without it the job refuses to run.
+Runs are logged in `app.sync_runs`. Code: `lib/sync.js`; region split dates: `lib/regions.js`.
+`tools/pull.py` + `tools/load.mjs` are the original one-time load.

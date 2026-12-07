@@ -1,7 +1,7 @@
 // Setup check: which settings are present (never their values) and whether the database answers.
 import { rpc } from "../lib/db.js";
 const NAMES = ["SUPABASE_URL", "SUPABASE_KEY", "APP_SECRET", "SESSION_SECRET", "SESSION_VERSION", "F3_API_KEY",
-  "BREVO_API_KEY", "MAIL_FROM", "GMAIL_USER", "GMAIL_APP_PASSWORD", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET"];
+  "BREVO_API_KEY", "MAIL_FROM", "GMAIL_USER", "GMAIL_APP_PASSWORD", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET", "CRON_SECRET"];
 export default async function handler(req, res) {
   const set = Object.fromEntries(NAMES.map(n => [n, Boolean(process.env[n])]));
   let database = "ok";
